@@ -1,0 +1,85 @@
+/* Four small experiments, each one computed live. A project picks its cover with demo, the name of one of the entries below */
+{
+const css = getComputedStyle(document.documentElement), tone = n => css.getPropertyValue('--' + n).trim(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const [pine, leaf, pink, hot, pale, mist] = ['pine', 'leaf', 'pink', 'hot', 'pale', 'mist'].map(tone), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const N = 480, disc = (x, a, b, r, c, l) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fillStyle = c; x.fill(); if (l) { x.lineWidth = 3; x.strokeStyle = l; x.stroke(); } };
+const small = (w, f) => { const c = document.createElement('canvas'); c.width = c.height = w; const x = c.getContext('2d'), d = x.createImageData(w, w); return () => { for (let i = 0; i < w * w; i++) { const p = f((i % w + .5) / w, ((i / w | 0) + .5) / w); d.data.set(p, i * 4); d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); return c; }; };
+const mixer = (...s) => { s = s.map(rgb); return t => { t = Math.min(.9999, Math.max(0, t)) * (s.length - 1); const i = t | 0, f = t - i; return s[i].map((v, k) => v + (s[i + 1][k] - v) * f); }; };
+window.LABS = {
+  chase: { how: 'Unpaid invoices getting older. Each new column is a firmer email, and after 30 days a person takes over. Tap a row to mark it paid.', make(x) {
+    const names = ['Friendly', 'Firm', 'Formal', 'Final', 'Person'], edge = [0, 7, 14, 21, 30], C = N / 5, h = 60; let I;
+    const go = () => I = Array.from({ length: 7 }, (_, i) => ({ d: [4, -3, 1, -8, -1, -5, 2][i], pays: Math.random() < .5 ? 5 + Math.random() * 24 : 99, paid: false })); go();
+    const col = d => d >= 30 ? 4 : d >= 21 ? 3 : d >= 14 ? 2 : d >= 7 ? 1 : 0, at = d => { const k = col(d); return k === 4 ? 4.5 * C : Math.max(24, (k + (d - edge[k]) / (edge[k + 1] - edge[k])) * C); };
+    return { slow: 2, tick() { let live = false; for (const v of I) if (!v.paid && v.d < 31) { live = true; v.d += .11; if (v.d > v.pays) v.paid = true; } return live ? undefined : false; },
+      draw() { [pale, mist, pink, hot, pine].forEach((c, k) => { x.fillStyle = c; x.fillRect(k * C, 0, C + 1, N); }); x.font = '700 19px "Schibsted Grotesk", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; names.forEach((s, k) => { x.fillStyle = k === 4 ? pale : pine; x.fillText(s, (k + .5) * C, 30); });
+        I.forEach((v, i) => { if (v.d <= 0) return; const y = 60 + (i + .5) * h, X = at(v.d), k = col(v.d); x.fillStyle = v.paid ? leaf : pine; x.fillRect(0, y - 3, X, 6);
+          for (let e = 1; e <= Math.min(k, 3); e++) { const a = e * C; x.fillStyle = pale; x.fillRect(a - 13, y - 9, 26, 18); x.lineWidth = 3; x.strokeStyle = pine; x.strokeRect(a - 13, y - 9, 26, 18); x.beginPath(); x.moveTo(a - 13, y - 9); x.lineTo(a, y + 2); x.lineTo(a + 13, y - 9); x.stroke(); }
+          disc(x, X, y, 23, v.paid ? leaf : pale, v.paid ? pale : pine); x.fillStyle = v.paid ? pale : pine; x.fillText(v.paid ? 'Paid' : k === 4 ? '30+' : Math.floor(v.d), X, y + 1); }); },
+      tap(u, v) { if (I.every(q => q.paid || q.d >= 31)) return go(); const q = I[Math.floor((v * N - 60) / h)]; if (q && q.d > 0) q.paid = true; } };
+  } },
+  words: { how: 'A small model learning which words make a headline good news or bad. Neutral words stay in the middle. Tap to make it start over.', make(x) {
+    const say = [['profits rise on strong demand', 1], ['shares jump after record quarter', 1], ['bank beats forecast as loans rise', 1], ['strong sales lift outlook', 1], ['record exports push shares higher', 1], ['profits beats forecast', 1], ['profits fall on weak demand', 0], ['shares drop after big loss', 0], ['bank misses forecast as loans fall', 0], ['weak sales cut outlook', 0], ['loss widens and shares drop', 0], ['profits misses forecast', 0]].map(([t, y]) => [t.split(' '), y]);
+    const show = ['strong', 'fall', 'shares', 'record', 'loss', 'beats', 'weak', 'forecast', 'rise', 'drop', 'jump', 'misses'], w = {}; let b = 0, t = 0; const reset = () => { say.forEach(([s]) => s.forEach(k => w[k] = (Math.random() - .5) * 1.4)); b = t = 0; }; reset();
+    return { slow: 2, tick() { if (t++ > 420) return false; for (const [s, y] of say) { const p = 1 / (1 + Math.exp(-b - s.reduce((a, k) => a + w[k], 0))), e = y - p; b += .012 * e; s.forEach(k => w[k] += .03 * e - .0004 * w[k]); } },
+      draw() { x.fillStyle = pine; x.fillRect(0, 0, N, N); const h = N / show.length, m = N / 2; x.font = '700 22px "Schibsted Grotesk", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; show.forEach((k, i) => { const v = Math.max(-1, Math.min(1, w[k] / 1.9)) * (m - 112), y = i * h; x.fillStyle = v > 0 ? pink : leaf; x.fillRect(Math.min(m, m + v), y + 3, Math.abs(v), h - 6); x.fillStyle = v > 0 ? pink : mist; const tw = x.measureText(k).width / 2 + 10; x.fillText(k, m + v + (v > 0 ? tw : -tw), y + h / 2 + 1); }); x.fillStyle = pale; x.fillRect(m - 1.5, 0, 3, N); }, tap: reset };
+  } },
+  boost: { how: 'Gradient boosting: small decision trees added one at a time, each fixing what the last ones missed. Tap to add a point.', make(x) {
+    const g = u => .52 + .27 * Math.sin(u * 5.2 - .6) + .13 * Math.sin(u * 13), P = Array.from({ length: 54 }, (_, i) => { const u = (i + Math.random()) / 54; return [u, g(u) + (Math.random() - .5) * .13]; }), T = []; let base;
+    const at = (u, n = T.length) => { let s = base; for (let i = 0; i < n; i++) { const t = T[i]; s += .22 * (u < t.a ? u < t.b ? t.v[0] : t.v[1] : u < t.c ? t.v[2] : t.v[3]); } return s; }, mean = a => a.length ? a.reduce((s, p) => s + p[1], 0) / a.length : 0, sq = a => { const m = mean(a); return a.reduce((s, p) => s + (p[1] - m) ** 2, 0); };
+    const cut = a => { let best = 1e9, c = .5; for (let k = 1; k < 24; k++) { const L = a.filter(p => p[0] < k / 24), R = a.filter(p => p[0] >= k / 24), e = sq(L) + sq(R); if (L.length > 1 && R.length > 1 && e < best) { best = e; c = k / 24; } } return c; }, reset = () => { T.length = 0; base = mean(P); }; reset();
+    return { slow: 7, tick() { if (T.length > 60) return false; const r = P.map(p => [p[0], p[1] - at(p[0])]), a = cut(r), L = r.filter(p => p[0] < a), R = r.filter(p => p[0] >= a), b = cut(L), c = cut(R); T.push({ a, b, c, v: [mean(L.filter(p => p[0] < b)), mean(L.filter(p => p[0] >= b)), mean(R.filter(p => p[0] < c)), mean(R.filter(p => p[0] >= c))] }); },
+      draw() { x.fillStyle = mist; x.fillRect(0, 0, N, N); x.beginPath(); x.moveTo(0, N); for (let i = 0; i <= N; i += 2) x.lineTo(i, N - at(i / N) * N); x.lineTo(N, N); x.fillStyle = leaf; x.fill(); x.beginPath(); for (let i = 0; i <= N; i += 2) x.lineTo(i, N - at(i / N) * N); x.lineWidth = 7; x.lineJoin = 'round'; x.strokeStyle = pine; x.stroke(); P.forEach(p => disc(x, p[0] * N, N - p[1] * N, 7, hot, pale)); x.font = '700 20px "Schibsted Grotesk", sans-serif'; x.fillStyle = pine; x.fillText(T.length === 1 ? '1 tree' : T.length + ' trees', 18, 34); }, tap(u, v) { for (let i = 0; i < 4; i++) P.push([u + i * .002, 1 - v]); reset(); } };
+  } },
+  symptoms: { how: 'A small model trained on made-up examples, so not medical advice. Tap symptoms and watch its guess change.', make(x) {
+    const S = ['fever', 'cough', 'sneezing', 'itchy eyes', 'headache', 'tiredness', 'light hurts', 'sore throat'], D = ['Flu', 'Cold', 'Allergy', 'Migraine'], say = [[[0, 1, 4, 5], 0], [[0, 5, 7], 0], [[0, 1, 5], 0], [[0, 4, 5], 0], [[1, 2, 7], 1], [[2, 7], 1], [[1, 7], 1], [[1, 5, 7], 1], [[2, 3], 2], [[3], 2], [[1, 2, 3], 2], [[2, 3, 5], 2], [[4, 6], 3], [[4, 6, 5], 3], [[4], 3], [[6], 3]];
+    const W = D.map(() => new Float32Array(9)), on = new Set([0, 1]), bar = [.25, .25, .25, .25]; let t = 0;
+    const ask = s => { const z = W.map(w => Math.exp(w[8] + s.reduce((a, i) => a + w[i], 0))), sum = z.reduce((a, b) => a + b, 0); return z.map(v => v / sum); };
+    return { tick() { if (t < 260) { t++; for (const [s, y] of say) ask(s).forEach((p, k) => { const e = .05 * ((k === y) - p); W[k][8] += e; s.forEach(i => W[k][i] += e); }); } let far = 0; ask([...on]).forEach((p, k) => { far = Math.max(far, Math.abs(p - bar[k])); bar[k] += (p - bar[k]) * .16; }); return t < 260 || far > .002 ? undefined : false; },
+      draw() { x.fillStyle = hot; x.fillRect(0, 0, N, N); x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '700 23px "Schibsted Grotesk", sans-serif';
+        S.forEach((s, i) => { const a = 16 + i % 2 * 228, b = 16 + (i >> 1) * 56; x.lineWidth = 3; x.strokeStyle = x.fillStyle = pine; on.has(i) ? x.fillRect(a, b, 220, 48) : x.strokeRect(a + 1.5, b + 1.5, 217, 45); x.fillStyle = on.has(i) ? pale : pine; x.fillText(s, a + 110, b + 25); });
+        const top = bar.indexOf(Math.max(...bar)); D.forEach((d, k) => { const b = 254 + k * 54; x.textAlign = 'left'; x.fillStyle = pine; x.fillText(d, 16, b + 23); const w = bar[k] * 262; x.fillStyle = k === top && on.size ? pale : pine; x.fillRect(130, b, Math.max(3, w), 44); x.fillStyle = pine; x.fillText(on.size ? Math.round(bar[k] * 100) + '%' : '', 130 + Math.max(3, w) + 10, b + 23); }); },
+      tap(u, v) { const i = Math.floor((v * N - 12) / 56) * 2 + (u > .5 ? 1 : 0); if (i >= 0 && i < 8) on.has(i) ? on.delete(i) : on.add(i); } };
+  } },
+  classify: { how: 'A small network separating two groups. Tap to add a point; the colours take turns.', make(x) {
+    const net = new Net({ H: 16, K: 1, w0: 2.2, lr: 6e-3 }), pts = []; let turn = 0, steps = 0;
+    for (let i = 0; i < 46; i++) { const s = i % 2, a = i / 46 * 5.2 + s * Math.PI, r = .12 + i / 46 * .62; pts.push([r * Math.cos(a) + (Math.random() - .5) * .06, r * Math.sin(a) + (Math.random() - .5) * .06, s ? 1 : -1]); }
+    const ramp = mixer(pine, leaf, mist, pink, hot), one = [1], bg = small(48, (u, v) => ramp(net.ask(u * 2 - 1, v * 2 - 1, one) * .55 + .5)), xy = new Float32Array(64), z = new Float32Array(32).fill(1), y = new Float32Array(32);
+    return { tick() { if (steps > 2600) return false; for (let k = 0; k < 7; k++) { for (let i = 0; i < 32; i++) { const p = pts[Math.random() * pts.length | 0]; xy[i * 2] = p[0]; xy[i * 2 + 1] = p[1]; y[i] = p[2]; } net.step(xy, z, y, 32, steps < 1200 ? 1 : .3); steps++; } },
+      draw() { x.imageSmoothingEnabled = true; x.drawImage(bg(), 0, 0, N, N); pts.forEach(p => disc(x, (p[0] + 1) * N / 2, (p[1] + 1) * N / 2, 8, p[2] > 0 ? hot : pine, pale)); },
+      tap(u, v) { pts.push([u * 2 - 1, v * 2 - 1, turn++ % 2 ? -1 : 1]); steps = Math.min(steps, 1000); } };
+  } },
+  descend: { how: 'Three optimisers racing downhill: plain gradient descent, momentum and Adam. Tap to drop them somewhere new.', make(x) {
+    const wells = [[.72, .7, .17, 1], [.26, .74, .13, .62], [.36, .28, .15, .7], [.8, .24, .11, .45]], f = (u, v) => .9 * ((u - .6) ** 2 + (v - .6) ** 2) + 1 - wells.reduce((s, [a, b, r, d]) => s + d * Math.exp(-((u - a) ** 2 + (v - b) ** 2) / (2 * r * r)), 0);
+    const grad = (u, v) => [(f(u + .001, v) - f(u - .001, v)) / .002, (f(u, v + .001) - f(u, v - .001)) / .002], ramp = mixer(hot, pink, mist, leaf, pine), hill = small(240, (u, v) => { const h = f(u, v), b = Math.floor(h * 13) / 13; return ramp(b / 1.35); })();
+    const kinds = [['Gradient', pale, (q, g) => { q.p[0] -= .004 * g[0]; q.p[1] -= .004 * g[1]; }], ['Momentum', pine, (q, g) => { for (const i of [0, 1]) { q.m[i] = .93 * q.m[i] - .0016 * g[i]; q.p[i] += q.m[i]; } }], ['Adam', hot, (q, g) => { q.t++; for (const i of [0, 1]) { q.m[i] = .9 * q.m[i] + .1 * g[i]; q.v[i] = .99 * q.v[i] + .01 * g[i] ** 2; q.p[i] -= .006 * (q.m[i] / (1 - .9 ** q.t)) / (Math.sqrt(q.v[i] / (1 - .99 ** q.t)) + 1e-6); } }]];
+    let runs, age; const drop = (u, v) => { age = 0; runs = kinds.map(() => ({ p: [u, v], m: [0, 0], v: [0, 0], t: 0, path: [[u, v]] })); }; drop(.09, .1);
+    return { tick() { if (age++ > 420) return false; runs.forEach((q, i) => { kinds[i][2](q, grad(...q.p)); q.p = q.p.map(v => Math.min(.985, Math.max(.015, v))); q.path.push([...q.p]); }); },
+      draw() { x.imageSmoothingEnabled = false; x.drawImage(hill, 0, 0, N, N); x.lineJoin = 'round'; runs.forEach((q, i) => { for (const [w, c] of [[8, i === 1 ? pale : pine], [4, kinds[i][1]]]) { x.beginPath(); q.path.forEach(p => x.lineTo(p[0] * N, p[1] * N)); x.lineWidth = w; x.strokeStyle = c; x.stroke(); } }); runs.forEach((q, i) => disc(x, q.p[0] * N, q.p[1] * N, 11, kinds[i][1], i === 1 ? pale : pine)); x.font = '700 17px "Schibsted Grotesk", sans-serif'; x.fillStyle = pale; x.fillRect(0, N - 38, N, 38); kinds.forEach((k, i) => { disc(x, 22 + i * 152, N - 19, 8, k[1], pine); x.fillStyle = pine; x.fillText(k[0], 38 + i * 152, N - 13); }); },
+      tap: drop };
+  } },
+  diffuse: { how: 'Diffusion: random dots pulled back, a little at a time, towards a drawing. Tap to scatter them again.', make(x) {
+    const c = document.createElement('canvas'); c.width = c.height = 60; const q = c.getContext('2d', { willReadFrequently: true }); q.lineWidth = 6; q.lineCap = 'round'; q.beginPath(); q.arc(30, 30, 23, 0, 7); q.stroke(); q.beginPath(); q.arc(30, 31, 12, .35, 2.8); q.stroke(); q.beginPath(); q.arc(22, 24, 3.6, 0, 7); q.arc(38, 24, 3.6, 0, 7); q.fill();
+    const px = q.getImageData(0, 0, 60, 60).data, data = []; for (let i = 0; i < 3600; i++) if (px[i * 4 + 3] > 130 && (i % 60 + (i / 60 | 0)) % 2) data.push([(i % 60 - 29.5) / 24, ((i / 60 | 0) - 29.5) / 24]);
+    const M = 620, T = 90; let p, t; const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.random() * 6.283), sig = k => 1.5 * Math.pow(.02 / 1.5, 1 - k / T); const go = () => { t = T; p = Array.from({ length: M }, () => [g() * 1.5, g() * 1.5]); }; go();
+    return { slow: 2, tick() { if (t <= 0) return false; const s = sig(t), n = sig(t - 1), k = -.5 / (s * s); // the exact best guess of the clean point, averaged over the drawing
+        for (const a of p) { let w = 0, u = 0, v = 0, best = -1e9; const e = data.map(d => { const r = ((a[0] - d[0]) ** 2 + (a[1] - d[1]) ** 2) * k; if (r > best) best = r; return r; }); e.forEach((r, i) => { r -= best; if (r > -14) { r = Math.exp(r); w += r; u += r * data[i][0]; v += r * data[i][1]; } }); a[0] = u / w + (a[0] - u / w) * n / s; a[1] = v / w + (a[1] - v / w) * n / s; } t--; },
+      draw() { x.fillStyle = pink; x.fillRect(0, 0, N, N); for (const a of p) disc(x, N / 2 + a[0] * N * .4, N / 2 + a[1] * N * .4, 5.5, pine); }, tap: go };
+  } },
+  explore: { how: 'An agent learning a maze by bumping into it. Darker squares are ones it has learned to value. Tap a square to move the goal.', make(x) {
+    const G = 8, walls = new Set([10, 11, 12, 19, 27, 29, 30, 37, 41, 42, 45, 50]), D = [[1, 0], [-1, 0], [0, 1], [0, -1]], Q = new Float32Array(G * G * 4); let goal = 7, me = 56, tries = 0, sleep = 0, trail = [];
+    const ramp = mixer(mist, leaf, pine), best = s => Math.max(Q[s * 4], Q[s * 4 + 1], Q[s * 4 + 2], Q[s * 4 + 3]);
+    const go = (s, a) => { const u = s % G + D[a][0], v = (s / G | 0) + D[a][1]; return u < 0 || v < 0 || u >= G || v >= G || walls.has(v * G + u) ? s : v * G + u; };
+    const act = () => { let a = Math.random() * 4 | 0; if (Math.random() > Math.max(.06, .5 - tries * .012)) { const b = best(me); const o = [0, 1, 2, 3].filter(i => Q[me * 4 + i] === b); a = o[Math.random() * o.length | 0]; } const n = go(me, a), win = n === goal; Q[me * 4 + a] += .5 * ((win ? 1 : -.004) + (win ? 0 : .95 * best(n)) - Q[me * 4 + a]); trail.push(me); if (trail.length > 9) trail.shift(); me = n; if (win) { tries++; me = 56; trail = []; } };
+    return { slow: 3, tick() { for (let i = 0; i < (tries < 12 ? 40 : tries < 40 ? 6 : 1); i++) act(); },
+      draw() { const s = N / G; for (let i = 0; i < G * G; i++) { const a = i % G * s, b = (i / G | 0) * s; x.fillStyle = walls.has(i) ? hot : `rgb(${ramp(Math.max(0, best(i)) ** 1.5).map(Math.round)})`; x.fillRect(a, b, s + 1, s + 1); } const mid = i => [(i % G + .5) * s, ((i / G | 0) + .5) * s]; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = pink; x.beginPath(); trail.concat(me).forEach(i => x.lineTo(...mid(i))); x.stroke(); const [a, b] = mid(goal); disc(x, a, b, 20, pale, pine); disc(x, a, b, 9, hot); disc(x, ...mid(me), 17, pink, pine); },
+      tap(u, v) { const i = (v * G | 0) * G + (u * G | 0); if (!walls.has(i) && i !== 56) { goal = i; Q.fill(0); tries = 0; me = 56; trail = []; } } };
+  } }
+};
+window.runLab = (cv, name) => {
+  const x = cv.getContext('2d'); cv.width = cv.height = N; let on = false, n = 0; const L = LABS[name].make(x);
+  const settle = () => { for (let i = 0; i < 400 && L.tick() !== false; i++); L.draw(); };
+  const f = () => { if (!on) return; requestAnimationFrame(f); if (n++ % (L.slow || 1)) return; if (L.tick() !== false || cv.stale) { cv.stale = false; L.draw(); } };
+  L.draw(); new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; calm ? settle() : f(); } else if (!v) on = false; }).observe(cv);
+  cv.addEventListener('click', e => { const b = cv.getBoundingClientRect(); L.tap((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); cv.stale = true; if (calm) settle(); });
+};
+}

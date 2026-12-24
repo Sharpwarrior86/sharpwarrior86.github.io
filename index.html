@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prabhanjay Singh</title>
+<meta name="claude:search" content="A personal portfolio website for an AI and ML engineer and startup founder. The headline is a real neural network that starts random and learns to draw its letters in the visitor’s browser; visitors can teach it a new word, scramble it, switch off its neurons or turn on gravity and pour balls over it. Also has 60 chaotic double pendulums, a live quantum double-slit experiment, live machine learning experiments, a playable 3D chess puzzle, projects, a published paper, skills, certificates and contact. Hot pink on deep green, with contour lines.">
+<meta name="description" content="AI and ML engineer, M.Tech student and founder of ChessPe. Projects, a published paper, AWS certifications, and a headline written by a live neural network.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prabhanjay Singh, AI and ML engineer">
+<meta property="og:description" content="Founder of ChessPe. A portfolio that runs on a live neural network.">
+<link rel="canonical" href="https://sharpwarrior86.github.io/">
+<meta property="og:url" content="https://sharpwarrior86.github.io/">
+<meta property="og:image" content="https://sharpwarrior86.github.io/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<nav>
+  <a class="me" href="#top" data-k="name"></a>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+  <div id="links"><a href="#projects">Projects</a><a href="#chesspe">ChessPe</a><a href="#about">About</a><a href="#path">Path</a><a href="#certificates">Certificates</a><a href="#physics">Physics</a><a href="#contact">Contact</a></div>
+</nav>
+
+<header class="full" id="top" data-shape="word">
+  <h1 id="big"></h1>
+  <canvas id="balls" aria-hidden="true"></canvas>
+  <div class="hole"></div>
+  <div class="slab">
+    <div>
+      <p class="role" data-k="role"></p>
+      <p>The headline above is not text. It’s a neural network with <span data-weights>5,617</span> weights. It knew nothing when you arrived, and it’s learning to write in your browser right now.</p>
+      <p class="live" data-live>Warming up</p>
+      <p class="row"><a class="go" href="#projects">See my projects</a><span class="links"></span></p>
+    </div>
+    <form id="teach" autocomplete="off">
+      <label for="word-in">Teach it another word</label>
+      <div><input id="word-in" name="word" maxlength="24" placeholder="Your name"><button>Teach it</button></div>
+      <button type="button" class="hot" data-smash>Scramble its brain</button>
+      <div class="pair"><button type="button" id="gravity">Turn on gravity</button><button type="button" id="sweep" hidden>Clear</button></div>
+    </form>
+  </div>
+</header>
+
+<main>
+<section class="band pale" id="projects">
+  <div class="top"><h2>Projects you can poke</h2><p>Each cover is a small live experiment on the idea behind the project. It isn’t the project itself. Tap one to play with it.</p></div>
+  <div class="works" id="works"></div>
+</section>
+
+<section class="band mist" id="chesspe">
+  <div class="top">
+    <div><h2>ChessPe</h2><p class="lead" id="co-intro"></p><p id="co-foot"></p></div>
+    <dl id="co-facts"></dl>
+  </div>
+  <div class="play">
+    <div class="stage" id="stage"><canvas id="board" aria-label="Interactive chessboard: white to play and mate in one with rook to d8"></canvas></div>
+    <div>
+      <h3>Your move</h3>
+      <p id="say" role="status"><b>White to play, mate in one.</b> Pick a pale piece and find it.</p>
+      <p><button id="hint">Show me the move</button><button id="again" hidden>Set it up again</button></p>
+      <div id="figure"></div>
+      <p>A machine finds that move by looking ahead: one board, three moves, nine replies. The taller the pillar, the better the line.</p>
+      <p class="live" id="read"></p>
+    </div>
+  </div>
+</section>
+
+<section class="duo">
+  <div id="paper">
+    <p>Published research</p>
+    <h2 id="paper-title"></h2>
+    <p><b id="paper-by"></b><br><span id="paper-where"></span></p>
+  </div>
+  <div id="skills"><h2>What I work with</h2><dl id="skill-list"></dl></div>
+</section>
+
+<section class="full split" id="about" data-shape="and">
+  <div class="text">
+    <h2>Founder & student & engineer</h2>
+    <p><b>I founded ChessPe,</b> a platform for chess tournaments and training in India, and I run it.</p>
+    <p><b>I’m studying for an M.Tech in Artificial Intelligence</b> at Bennett University, due in 2027, after a B.Tech in Computer Science and Engineering at SRM University of Science and Technology.</p>
+    <p><b>I build with language models and machine learning.</b> I’ve published a paper on classifying news with them, and I hold two AWS certifications.</p>
+    <p><b>I pass it on.</b> As Director of Events for Bennett’s AWS Cloud Club, I’ve organised cloud workshops and certification prep for more than 100 students.</p>
+  </div>
+  <div class="hole"></div>
+</section>
+
+<section class="band pink" id="path">
+  <h2>A little less wrong each time</h2>
+  <p>Training a model means watching its error come down, step by step. This is mine. The outlined step comes next.</p>
+  <ol id="steps"></ol>
+</section>
+
+<section class="full split" id="certificates" data-shape="check">
+  <div class="text">
+    <h2>Saved checkpoints</h2>
+    <p>In training, a checkpoint is a saved version you can trust and go back to. These are my certificates.</p>
+    <ul id="certs"></ul>
+  </div>
+  <div class="hole"></div>
+</section>
+
+<section class="duo" id="physics">
+  <div id="chaos">
+    <canvas id="swing" role="img" aria-label="Sixty double pendulums released almost together, drifting apart"></canvas>
+    <div>
+      <h2>I love physics</h2>
+      <p>These are 60 double pendulums, released within a hundredth of a degree of each other. Each one obeys the same exact equations. Give them a few seconds and no two agree.</p>
+      <p class="live" id="apart"></p>
+      <p class="row"><button id="again2">Drop them again</button><span>Or drag the tip and let go.</span></p>
+    </div>
+  </div>
+  <div id="quantum">
+    <canvas id="slits" role="img" aria-label="An electron wave passing through two slits and landing as dots on a screen"></canvas>
+    <div>
+      <h2>One electron, two doors</h2>
+      <p>One electron goes through both slits as a wave, by solving Schrödinger’s equation as you watch. It lands as one dot, at random. Fire enough and the dots form stripes. Cover a slit and the stripes go.</p>
+      <p class="live" id="landed" role="status">0 electrons have landed</p>
+      <p class="row"><button id="fire">Fire one</button><button id="many">Fire 500</button><button id="cover">Cover one slit</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="full split flip" id="inside" data-shape="knight">
+  <div class="text">
+    <h2>Switch off part of its brain</h2>
+    <p>The same network that wrote my name also drew this knight. These are the 48 neurons in its last layer. Each tile shows what one of them sees, and the drawing is all of them added up. Tap a few to switch them off, and watch the others learn to cover for them.</p>
+    <div class="neurons" id="neurons"></div>
+    <p class="live"><span id="off">All 48 working</span>. <span data-live></span></p>
+    <button class="hot" data-smash>Scramble its brain</button>
+  </div>
+  <div class="hole"></div>
+</section>
+</main>
+
+<footer class="full" id="contact" data-shape="hi">
+  <div class="hole"></div>
+  <div class="slab">
+    <div>
+      <h2 class="mail"><a id="mail"></a></h2>
+      <p id="copied" role="status">Hiring, building or stuck on a model? Write to me.</p>
+    </div>
+    <div class="out"><button id="copy">Copy my email</button><span id="out" class="links"></span><p>Developer? Open the console. The network answers to <code>net</code>.</p></div>
+  </div>
+</footer>
+
+<script src="content.js"></script>
+<script src="net.js"></script>
+<script src="labs.js"></script>
+<script src="page.js"></script>
+<script src="field.js"></script>
+<script src="physics.js"></script>
+<script src="hairline.js"></script>
+<script src="lookahead.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
