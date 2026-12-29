@@ -11,7 +11,7 @@ window.CONTENT = {
   ],
 
   // What the neural network learns to draw. A new line in the text is written as \n. "phone" is the version for narrow screens
-  field: { word: "Prabhanjay\nSingh", phone: "Prabh\nanjay\nSingh", bye: "Say\nhi" },
+  field: { word: "Prabhanjay\nSingh", phone: "Prabh\nanjay\nSingh", bye: "Say hi" },
   role: "I teach machines to read and predict. AI and ML engineer, M.Tech student, founder of ChessPe.",
 
   // From chesspe.com. Add or remove rows in facts freely
@@ -49,7 +49,7 @@ window.CONTENT = {
     { k: "Tools", v: "Git, GitHub, VS Code, AWS CLI, Microsoft Office" }
   ],
 
-  // Up to eight steps. "now: true" is where you are today.
+  // Each step is a shelf the ball rolls down. "now: true" is where you are today; later steps are drawn dashed.
   journey: [
     { when: "May 2024", title: "First paper", text: "Classifying news with language models, in IJARIIT." },
     { when: "June 2024", title: "B.Tech", text: "Computer Science and Engineering, SRM University. CGPA 8.58." },

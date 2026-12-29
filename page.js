@@ -25,7 +25,7 @@ window.hairline = f => {
 /* Projects */
 $('works').innerHTML = C.projects.map((p, i) => {
   const d = LABS[p.demo] ? p.demo : 'classify', u = safe(p.url);
-  return `<article><canvas id="lab-${i}" data-lab="${d}" role="img" aria-label="${esc(LABS[d].how)}"></canvas><p class="how">${esc(LABS[d].how)}</p><h3>${esc(p.title)}</h3><p class="when">${esc(p.when)}</p><p>${esc(p.text)}</p><p class="stack">${p.stack.map(esc).join(', ')}</p>${u ? `<a class="code" href="${u}">${/github\.com/.test(u) ? 'See the code' : 'Open the project'}</a>` : ''}</article>`;
+  return `<article><canvas id="lab-${i}" data-lab="${d}" role="img" aria-label="${esc(LABS[d].how)}"></canvas><div><h3>${esc(p.title)}</h3><p class="when">${esc(p.when)}</p><p class="words">${esc(p.text)}</p><p class="stack">${p.stack.map(esc).join(', ')}</p>${u ? `<a class="go" href="${u}">${/github\.com/.test(u) ? 'See the code' : 'Open the project'}</a>` : ''}<p class="how">${esc(LABS[d].how)}</p></div></article>`;
 }).join('');
 document.querySelectorAll('[data-lab]').forEach(c => runLab(c, c.dataset.lab));
 
@@ -35,13 +35,12 @@ $('paper-title').innerHTML = pu ? `<a href="${pu}">${esc(C.paper.title)}</a>` : 
 $('paper-by').textContent = C.paper.by; $('paper-where').textContent = C.paper.where;
 $('skill-list').innerHTML = C.skills.map(s => `<div><dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd></div>`).join('');
 
-/* Path: a loss curve, stepping down */
+/* Journey: one shelf of the marble run for each step. run.js draws the shelves */
 const now = C.journey.findIndex(j => j.now);
-$('steps').style.setProperty('--n', C.journey.length);
-$('steps').innerHTML = C.journey.map((j, i) => `<li style="--i:${i}" class="${i === now ? 'now' : now >= 0 && i > now ? 'later' : ''}"><i>${esc(j.when)}</i><b>${esc(j.title)}</b><span>${esc(j.text)}</span></li>`).join('');
+$('steps').innerHTML = C.journey.map((j, i) => `<li class="${i === now ? 'now' : now >= 0 && i > now ? 'later' : ''}"><h3>${esc(j.title)}</h3><p><b>${esc(j.when)}</b><br>${esc(j.text)}</p></li>`).join('');
 
 /* Certificates */
-$('certs').innerHTML = C.certificates.map(c => { const u = safe(c.url), m = safe(c.image); return `<li>${m ? `<img src="${m}" alt="">` : ''}<div><h3>${esc(c.title)}</h3><p>${esc(c.issuer)}, ${esc(c.date)}</p></div>${u ? `<a href="${u}">Verify</a>` : ''}</li>`; }).join('');
+$('certs').innerHTML = C.certificates.map(c => { const u = safe(c.url), m = safe(c.image); return `<li>${m ? `<img src="${m}" alt="">` : ''}<div><h3>${esc(c.title)}</h3><p>${esc(c.issuer)}, ${esc(c.date)}</p></div>${u ? `<a class="go" href="${u}">Verify</a>` : ''}</li>`; }).join('');
 
 /* Menu on narrow screens */
 const menu = $('menu'), links = $('links'), show = on => { menu.setAttribute('aria-expanded', on); links.classList.toggle('open', on); menu.textContent = on ? 'Close' : 'Menu'; };
@@ -50,8 +49,16 @@ links.onclick = e => { if (e.target.closest('a')) show(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { show(false); menu.focus(); } });
 addEventListener('click', e => { if (!e.target.closest('nav')) show(false); });
 
+/* The bar: says which section you are in, and swaps its colours to stand out from it */
+const parts = [...document.querySelectorAll('[data-ground]')], nav = document.querySelector('nav'), names = Object.fromEntries([...links.querySelectorAll('a')].map(a => [a.hash.slice(1), a.textContent])); let was = '';
+const place = () => { const y = nav.offsetHeight / 2, mid = innerHeight * .4, at = v => parts.findLast(e => e.offsetHeight && e.getBoundingClientRect().top <= v) || parts[0]; nav.dataset.on = at(y).dataset.ground === 'pine' ? 'pine' : 'light';
+  let e = at(mid), i = parts.indexOf(e); while (i > 0 && !names[parts[i].id] && parts[i].id !== 'about' && parts[i].id !== 'paper') i--; const n = { about: 'About', paper: 'Paper' }[parts[i].id] || names[parts[i].id] || C.name; if (n !== was) { was = n; $('where').textContent = n; } };
+addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); place();
+$('cv').href = `mailto:${C.email}?subject=${encodeURIComponent('Your CV')}&body=${encodeURIComponent('Hi ' + C.name.split(' ')[0] + ', could you send me your CV?')}`;
+
 /* Contact */
 $('mail').textContent = C.email; $('mail').href = 'mailto:' + C.email;
 document.querySelectorAll('.links').forEach(e => e.innerHTML = C.links.filter(l => safe(l.url)).map(l => `<a href="${safe(l.url)}">${esc(l.label)}</a>`).join(''));
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(C.email); $('copied').textContent = 'Copied. Talk soon.'; } catch { $('copied').textContent = 'Copying is blocked here. The address is ' + C.email; } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(C.email); $('copied').textContent = 'Copied.'; } catch { $('copied').textContent = 'Copying is blocked here. The address is ' + C.email; } };
+$('write').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), a = document.body.appendChild(document.createElement('a')); a.href = `mailto:${C.email}?subject=${encodeURIComponent(f.get('what') + ', from ' + f.get('who'))}&body=${encodeURIComponent(f.get('note') + '\n\n' + f.get('who'))}`; a.click(); a.remove(); $('sent').textContent = 'Your email app should be open now. If it isn’t, copy my address instead.'; };
 }
